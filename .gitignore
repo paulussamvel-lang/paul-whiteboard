@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.impeccable/review/
+*.log
+.DS_Store
+
+# Local design sessions and machine-specific records
+/.impeccable/
+/PRODUCT.md
+/VALIDATION.md
+/启动Paul画板.command
+
+# User content and runtime state
+/data/
+/boards/
+/history/
+/backups/
+/screenshots/
+/settings.json
+/library.json
+*.excalidraw
+*.paulboard.json
+
+# Credentials and environment configuration
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
