@@ -11,4 +11,4 @@ Direct dependencies:
 | lucide-react | https://github.com/lucide-icons/lucide |
 | Vite | https://github.com/vitejs/vite |
 
-Refer to each installed package's LICENSE file before redistributing a built application. No license for the original application code is granted beyond applicable default copyright terms by this notice.
+The original application code is licensed under the [MIT License](LICENSE). Third-party packages, editor fonts, and other assets remain covered by their respective upstream licenses. Refer to each installed package's LICENSE file before redistributing a built application and retain the notices required by those licenses.

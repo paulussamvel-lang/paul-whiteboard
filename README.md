@@ -76,3 +76,7 @@ npm start
 - [导出接口](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/api/utils/export)
 - [Obsidian Canvas](https://help.obsidian.md/Plugins/Canvas)
 - [JSON Canvas 规范](https://jsoncanvas.org/spec/1.0/)
+
+## 开源许可
+
+本项目采用 [MIT License](LICENSE)。第三方依赖和字体保留各自许可证，见 [第三方软件说明](THIRD_PARTY_NOTICES.md)。
