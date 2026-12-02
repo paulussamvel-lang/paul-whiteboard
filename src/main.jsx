@@ -6,6 +6,7 @@ import {templates,makeTemplate} from './templates';
 import {draftGet,draftPut,draftDelete} from './storage';
 import '@excalidraw/excalidraw/index.css';
 import './style.css';
+import {mountFloatingToolbars} from './floating-toolbars';
 
 let sessionToken='';
 async function request(url,method='GET',body) {
@@ -28,12 +29,14 @@ class ErrorBoundary extends React.Component {
   render(){return this.state.error?<div className="fatal"><h1>画板未能载入</h1><p>本地保存的画板仍在。重新载入后继续。</p><button onClick={()=>location.reload()}>重新载入</button><details><summary>错误详情</summary>{String(this.state.error)}</details></div>:this.props.children;}
 }
 function App() {
+  const canvasRoot=useRef(null);
   const [config,setConfig]=useState(null),[boards,setBoards]=useState([]),[board,setBoard]=useState(null);
   const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[folderFilter,setFolderFilter]=useState('');
   const [sidebar,setSidebar]=useState(innerWidth>900),[notesOpen,setNotesOpen]=useState(innerWidth>1280);
   const [panel,setPanel]=useState(null),[saveState,setSaveState]=useState('saved'),[error,setError]=useState(''),[toast,setToast]=useState('');
   const [busy,setBusy]=useState(false),[history,setHistory]=useState([]),[lastExport,setLastExport]=useState(null),[dark,setDark]=useState(false);
   const [settingDraft,setSettingDraft]=useState(null),[loading,setLoading]=useState(true),[tagsInput,setTagsInput]=useState('');
+  useEffect(()=>{if(!loading&&canvasRoot.current)return mountFloatingToolbars(canvasRoot.current);},[loading,board?.id]);
   const libraryRef=useRef([]),libraryTimer=useRef(null),librarySignature=useRef('[]'),needsFit=useRef(false);
   const boardRef=useRef(null),apiRef=useRef(null),timer=useRef(null),draftTimer=useRef(null),saveQueue=useRef(Promise.resolve()),seq=useRef(0),savedSeq=useRef(0),fingerprint=useRef(''),importRef=useRef(null),searchRef=useRef(null),loadTicket=useRef(0),configRef=useRef(null);
   const notify=useCallback(message=>setToast(message),[]);
@@ -213,7 +216,7 @@ function App() {
       </header>
       {error&&<div className="error-banner" role="alert"><span>{error}</span><button className="text-button" onClick={()=>flush().catch(()=>{})}>重试保存</button><button className="text-button" onClick={()=>{const b=boardRef.current;if(b)download(`${safeName(b.title)}-恢复副本.paulboard.json`,JSON.stringify({type:'paul-whiteboard',version:1,board:b}));}}>备份当前内容</button><button className="icon-button" aria-label="关闭错误提示" onClick={()=>setError('')}><X size={16}/></button></div>}
       {lastExport&&<div className="export-banner" role="status"><Check size={16}/><span>已存入知识库</span><a href={lastExport.obsidianUrl}>在 Obsidian 中打开<ExternalLink size={13}/></a><button className="icon-button" aria-label="关闭归档提示" onClick={()=>setLastExport(null)}><X size={14}/></button></div>}
-      <div className="editor-row"><section className="canvas-area" aria-label="绘图画布">
+      <div className="editor-row"><section ref={canvasRoot} className="canvas-area" aria-label="绘图画布">
         {!loading&&board?<Excalidraw key={board.id} initialData={{...board.scene,scrollToContent:innerWidth<600||!board.scene.appState?.scrollX,libraryItems:libraryRef.current}} excalidrawAPI={api=>{apiRef.current=api;}} onChange={onScene} langCode="zh-CN" theme={dark?'dark':'light'} name={board.title} onLibraryChange={onLibraryChange} UIOptions={{canvasActions:{loadScene:false,saveToActiveFile:false,export:false,saveAsImage:true}}}>
           <MainMenu><MainMenu.DefaultItems.ClearCanvas/><MainMenu.DefaultItems.SaveAsImage/><MainMenu.DefaultItems.ChangeCanvasBackground/></MainMenu>
           <WelcomeScreen><WelcomeScreen.Center><WelcomeScreen.Center.Heading>想到了，就记下来。</WelcomeScreen.Center.Heading><div className="canvas-welcome"><p>画一笔，写一行，或直接粘贴图片。</p><button className="button" onClick={()=>setPanel('templates')}><LayoutTemplate size={16}/>从模板开始</button><span>文字 T · 画笔 P · 拖入图片 · 空格拖动画布</span></div></WelcomeScreen.Center></WelcomeScreen>
